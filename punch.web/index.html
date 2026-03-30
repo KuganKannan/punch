@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punch - Punch Through Complexity</title>
+    <meta name="description" content="Punch is the next-gen programming language built for speed, clean syntax, and elite developer flow.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #06080c;
+            --bg-surface: rgba(12, 18, 28, 0.68);
+            --bg-soft: rgba(21, 30, 44, 0.72);
+            --text-primary: #f4f6fb;
+            --text-muted: #9aa9bf;
+            --accent-main: #ff3b1f;
+            --accent-secondary: #ff8f1f;
+            --accent-glow: rgba(255, 79, 43, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.35);
+            --shadow-glow: 0 0 0 1px rgba(255, 110, 64, 0.2), 0 20px 44px rgba(255, 72, 20, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", sans-serif;
+            color: var(--text-primary);
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(255, 88, 24, 0.18), transparent 35%),
+                radial-gradient(circle at 85% 10%, rgba(255, 132, 37, 0.14), transparent 38%),
+                radial-gradient(circle at 75% 70%, rgba(255, 50, 31, 0.12), transparent 33%),
+                linear-gradient(180deg, #06080c 0%, #080d16 55%, #070a11 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: -120px;
+            left: -130px;
+            background: rgba(255, 84, 40, 0.28);
+        }
+
+        body::after {
+            right: -150px;
+            bottom: -120px;
+            background: rgba(255, 120, 39, 0.22);
+        }
+
+        .section-space {
+            padding: 6rem 0;
+        }
+
+        .glass {
+            background: var(--bg-surface);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xl);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            max-width: 720px;
+            color: var(--text-muted);
+            margin: 0 auto;
+            font-size: 1.04rem;
+        }
+
+        .navbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .navbar {
+            border-radius: 999px;
+            background: rgba(8, 12, 20, 0.66);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 12px 38px rgba(0, 0, 0, 0.36);
+        }
+
+        .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(140deg, var(--accent-main), var(--accent-secondary));
+            box-shadow: 0 0 16px rgba(255, 98, 50, 0.9);
+        }
+
+        .nav-link {
+            color: rgba(245, 247, 253, 0.82);
+            font-weight: 500;
+            margin: 0 0.35rem;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link:focus {
+            color: #fff;
+            text-shadow: 0 0 16px rgba(255, 114, 56, 0.65);
+        }
+
+        .btn-main,
+        .btn-ghost {
+            border-radius: 999px;
+            padding: 0.75rem 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+            border: none;
+        }
+
+        .btn-main {
+            background: linear-gradient(120deg, var(--accent-main), var(--accent-secondary));
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(255, 78, 38, 0.35), 0 0 0 1px rgba(255, 149, 92, 0.35);
+        }
+
+        .btn-main:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(255, 78, 38, 0.42), 0 0 24px rgba(255, 121, 52, 0.4);
+        }
+
+        .btn-ghost {
+            color: #f5f7fd;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .btn-ghost:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            border-color: rgba(255, 156, 104, 0.62);
+            box-shadow: 0 0 18px rgba(255, 117, 49, 0.26);
+        }
+
+        .btn-main:active,
+        .btn-ghost:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .hero {
+            padding: 6.4rem 0 3.4rem;
+            position: relative;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+            color: #f9fbff;
+            border-radius: 999px;
+            padding: 0.45rem 0.9rem;
+            font-size: 0.86rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 1.3rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.3rem, 6vw, 4.2rem);
+            font-weight: 700;
+            line-height: 1.05;
+            margin-bottom: 1.1rem;
+            letter-spacing: -0.03em;
+            max-width: 15ch;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: clamp(1rem, 2.6vw, 1.22rem);
+            max-width: 560px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-orb {
+            position: absolute;
+            width: 460px;
+            height: 460px;
+            background: radial-gradient(circle, rgba(255, 102, 44, 0.36) 0%, rgba(255, 102, 44, 0) 66%);
+            right: -150px;
+            top: -60px;
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        .terminal {
+            background: linear-gradient(160deg, rgba(8, 13, 24, 0.9), rgba(10, 18, 28, 0.78));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.42rem;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red {
+            background: #ff5f57;
+        }
+
+        .terminal-dot.yellow {
+            background: #febc2e;
+        }
+
+        .terminal-dot.green {
+            background: #28c840;
+        }
+
+        .terminal-body {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.93rem;
+            line-height: 1.75;
+            padding: 1.2rem 1.25rem 1.35rem;
+            color: #e3ebf8;
+        }
+
+        .line-muted {
+            color: #8599ba;
+        }
+
+        .line-keyword {
+            color: #ffb86c;
+        }
+
+        .line-fn {
+            color: #8be9fd;
+        }
+
+        .line-str {
+            color: #ffd479;
+        }
+
+        .line-num {
+            color: #a4fba6;
+        }
+
+        .feature-card,
+        .code-card,
+        .blog-card,
+        .featured-post,
+        .download-card,
+        .contact-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .feature-card,
+        .blog-card,
+        .code-card,
+        .featured-post,
+        .download-card,
+        .contact-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .feature-card {
+            padding: 1.6rem;
+            height: 100%;
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.32rem;
+            margin-bottom: 1rem;
+            color: #fff;
+            background: linear-gradient(130deg, rgba(255, 64, 39, 0.92), rgba(255, 146, 43, 0.92));
+            box-shadow: 0 10px 24px rgba(255, 94, 42, 0.32);
+        }
+
+        .feature-card p,
+        .blog-card p,
+        .featured-post p,
+        .download-card p {
+            color: var(--text-muted);
+        }
+
+        .feature-card:hover,
+        .blog-card:hover,
+        .code-card:hover,
+        .featured-post:hover,
+        .download-card:hover,
+        .contact-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 24px 40px rgba(0, 0, 0, 0.4), 0 0 26px rgba(255, 98, 34, 0.18);
+            border-color: rgba(255, 148, 94, 0.42);
+        }
+
+        .code-nav .nav-link {
+            border-radius: 999px;
+            padding: 0.52rem 1rem;
+            color: #dce5f5;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .code-nav .nav-link.active {
+            border-color: rgba(255, 148, 91, 0.7);
+            background: rgba(255, 124, 58, 0.2);
+            box-shadow: 0 0 18px rgba(255, 97, 41, 0.25);
+            color: #fff;
+        }
+
+        .code-card {
+            padding: 1.2rem;
+        }
+
+        .code-block {
+            background: rgba(8, 11, 17, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 1rem;
+            margin: 0;
+            color: #dce7ff;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.9rem;
+            line-height: 1.75;
+            overflow-x: auto;
+        }
+
+        .chip-group {
+            gap: 0.7rem;
+            margin: 1.7rem 0 1.9rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            border: 1px solid rgba(255, 255, 255, 0.17);
+            color: #e6edf9;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 999px;
+            padding: 0.5rem 1.05rem;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+
+        .filter-chip:hover {
+            border-color: rgba(255, 145, 88, 0.56);
+            box-shadow: 0 0 16px rgba(255, 105, 46, 0.26);
+        }
+
+        .filter-chip.active {
+            color: #fff;
+            border-color: rgba(255, 145, 88, 0.82);
+            background: linear-gradient(125deg, rgba(255, 59, 31, 0.42), rgba(255, 143, 31, 0.35));
+            box-shadow: 0 0 22px rgba(255, 110, 48, 0.25);
+        }
+
+        .featured-post {
+            padding: 1.7rem;
+            margin-bottom: 1.4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-post::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            right: -85px;
+            top: -95px;
+            background: radial-gradient(circle, rgba(255, 126, 44, 0.42) 0%, rgba(255, 126, 44, 0) 65%);
+            pointer-events: none;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            letter-spacing: 0.02em;
+            padding: 0.35rem 0.7rem;
+            border: 1px solid rgba(255, 155, 103, 0.56);
+            background: rgba(255, 90, 34, 0.12);
+            color: #ffc8a0;
+            margin-bottom: 0.8rem;
+        }
+
+        .blog-card {
+            padding: 1.2rem;
+            height: 100%;
+            transform-origin: center center;
+            opacity: 1;
+            transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .blog-card.hidden {
+            opacity: 0;
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        .blog-card .category {
+            color: #ffc291;
+            font-size: 0.83rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .download-card {
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 5%, rgba(255, 154, 82, 0.28), transparent 45%);
+            pointer-events: none;
+        }
+
+        .version-pill {
+            border-radius: 999px;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+            color: #dbe8ff;
+            padding: 0.48rem 0.9rem;
+            font-size: 0.87rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-card {
+            padding: 2rem;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.04);
+            color: #eff5ff;
+            padding: 0.72rem 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: rgba(255, 132, 72, 0.74);
+            box-shadow: 0 0 0 0.22rem rgba(255, 87, 34, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .form-control::placeholder {
+            color: #9eacc3;
+        }
+
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(3, 5, 9, 0.62);
+            padding: 1.5rem 0 2rem;
+            color: #9eb0ca;
+        }
+
+        .social-link {
+            color: #d5e1f7;
+            text-decoration: none;
+            margin-left: 1rem;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .social-link:hover {
+            color: #fff;
+            text-shadow: 0 0 14px rgba(255, 115, 53, 0.64);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 991px) {
+            .navbar {
+                border-radius: 24px;
+            }
+
+            .hero {
+                padding-top: 5rem;
+            }
+
+            .hero h1 {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .section-space {
+                padding: 4.5rem 0;
+            }
+
+            .hero {
+                padding-top: 4.3rem;
+            }
+
+            .terminal-body,
+            .code-block {
+                font-size: 0.84rem;
+            }
+
+            .btn-main,
+            .btn-ghost {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-orb"></div>
+
+    <header class="navbar-wrap">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg px-3 px-lg-4 py-2">
+                <a class="navbar-brand" href="#home">
+                    <span class="brand-dot"></span>
+                    Punch
+                </a>
+                <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#docs">Docs</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#examples">Examples</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#download">Download</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#github">GitHub</a></li>
+                    </ul>
+                    <a class="btn btn-main" href="#download">Launch Punch</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="container">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-lg-6 reveal">
+                        <span class="eyebrow"><i class="bi bi-lightning-charge-fill"></i> Punch Through Complexity</span>
+                        <h1>Punch - The Next-Gen Programming Language</h1>
+                        <p>Fast. Clean. Powerful. Punch gives modern developers a fearless runtime, expressive syntax, and tooling that keeps flow uninterrupted.</p>
+                        <div class="d-flex flex-column flex-sm-row gap-3">
+                            <a href="#docs" class="btn btn-main">Get Started</a>
+                            <a href="#download" class="btn btn-ghost">Download</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 reveal">
+                        <div class="terminal">
+                            <div class="terminal-bar">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                                <span class="ms-2 text-secondary small">punch run app.pn</span>
+                            </div>
+                            <div class="terminal-body">
+                                <div><span class="line-muted">01</span> <span class="line-keyword">module</span> api</div>
+                                <div><span class="line-muted">02</span> <span class="line-keyword">fn</span> <span class="line-fn">main</span>() {</div>
+                                <div><span class="line-muted">03</span> &nbsp;&nbsp;users := fetch("/v1/users")</div>
+                                <div><span class="line-muted">04</span> &nbsp;&nbsp;fast_each users as user => log(<span class="line-str">"Hello ${user.name}"</span>)</div>
+                                <div><span class="line-muted">05</span> &nbsp;&nbsp;latency_ms := <span class="line-num">12</span></div>
+                                <div><span class="line-muted">06</span> &nbsp;&nbsp;assert latency_ms &lt; <span class="line-num">30</span></div>
+                                <div><span class="line-muted">07</span> }</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-space" id="docs">
+            <div class="container">
+                <div class="text-center reveal mb-5">
+                    <h2 class="section-title">Built For Speed, Designed For Flow</h2>
+                    <p class="section-subtitle">Every layer of Punch is tuned for modern development teams, from parse-time guarantees to a zero-friction CLI and delightful debug loops.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-xl-3 reveal">
+                        <article class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-rocket-takeoff-fill"></i></div>
+                            <h5>Speed</h5>
+                            <p>Lightning-fast compile pipeline and runtime designed for high-throughput workloads.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-xl-3 reveal">
+                        <article class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-stars"></i></div>
+                            <h5>Simplicity</h5>
+                            <p>Readable language primitives that cut ceremony and reveal your intent immediately.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-xl-3 reveal">
+                        <article class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-cpu-fill"></i></div>
+                            <h5>Performance</h5>
+                            <p>Native-grade execution profile with predictable memory behavior and profiling hooks.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-xl-3 reveal">
+                        <article class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-terminal-fill"></i></div>
+                            <h5>Developer Experience</h5>
+                            <p>Command-line ergonomics, instant diagnostics, and batteries-included tooling for teams.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-space" id="examples">
+            <div class="container">
+                <div class="text-center reveal mb-5">
+                    <h2 class="section-title">Code Examples</h2>
+                    <p class="section-subtitle">Punch syntax stays compact while scaling from scripts to production services.</p>
+                </div>
+
+                <ul class="nav code-nav justify-content-center mb-4 reveal" id="codeTabs" role="tablist">
+                    <li class="nav-item me-2" role="presentation">
+                        <button class="nav-link active" id="api-tab" data-bs-toggle="tab" data-bs-target="#api-tab-pane" type="button" role="tab" aria-controls="api-tab-pane" aria-selected="true">API</button>
+                    </li>
+                    <li class="nav-item me-2" role="presentation">
+                        <button class="nav-link" id="concurrency-tab" data-bs-toggle="tab" data-bs-target="#concurrency-tab-pane" type="button" role="tab" aria-controls="concurrency-tab-pane" aria-selected="false">Concurrency</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="testing-tab" data-bs-toggle="tab" data-bs-target="#testing-tab-pane" type="button" role="tab" aria-controls="testing-tab-pane" aria-selected="false">Testing</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content reveal" id="codeTabsContent">
+                    <div class="tab-pane fade show active" id="api-tab-pane" role="tabpanel" aria-labelledby="api-tab" tabindex="0">
+                        <div class="code-card">
+<pre class="code-block"><span class="line-keyword">import</span> math
+
+<span class="line-keyword">let</span> nums = [<span class="line-num">1</span>, <span class="line-num">2</span>, <span class="line-num">3</span>]
+<span class="line-keyword">let</span> profile = {<span class="line-str">"name"</span>: <span class="line-str">"Punch"</span>, <span class="line-str">"tier"</span>: <span class="line-str">"premium"</span>}
+
+<span class="line-keyword">func</span> <span class="line-fn">greet</span>(name) {
+        <span class="line-keyword">return</span> <span class="line-str">"Hello ${name}"</span>
+}
+
+<span class="line-keyword">if</span> nums[<span class="line-num">0</span>] &lt; <span class="line-num">5</span> {
+        print(greet(profile.name))
+        print(math.sqrt(<span class="line-num">81</span>))
+}
+</pre>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="concurrency-tab-pane" role="tabpanel" aria-labelledby="concurrency-tab" tabindex="0">
+                        <div class="code-card">
+<pre class="code-block"><span class="line-keyword">fn</span> <span class="line-fn">warm_cache</span>(keys: list&lt;string&gt;) {
+  workers := keys.map(key => spawn => cache.load(key))
+  results := workers.await_all(timeout_ms: <span class="line-num">1200</span>)
+  log(<span class="line-str">"Cache primed for ${results.count} keys"</span>)
+}
+</pre>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="testing-tab-pane" role="tabpanel" aria-labelledby="testing-tab" tabindex="0">
+                        <div class="code-card">
+<pre class="code-block"><span class="line-keyword">test</span> <span class="line-str">"parser rejects invalid token stream"</span> {
+  source := <span class="line-str">"let x = @"</span>
+  result := parse(source)
+  expect(result.has_error).to_be(<span class="line-keyword">true</span>)
+  expect(result.error.code).to_equal(<span class="line-str">"E_TOK_001"</span>)
+}
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-space" id="blog">
+            <div class="container">
+                <div class="text-center reveal mb-4">
+                    <h2 class="section-title">Punch Blog</h2>
+                    <p class="section-subtitle">Deep dives from the core team on language architecture, runtime tuning, and practical developer workflows.</p>
+                </div>
+
+                <article class="featured-post reveal">
+                    <span class="tag"><i class="bi bi-fire"></i> Featured Post</span>
+                    <h3>How Punch Cuts Debug Time By 42%</h3>
+                    <p class="mb-3">Explore the internals of Punch diagnostics, stack snapshots, and source maps that make tracing production issues dramatically faster.</p>
+                    <a href="#" class="btn btn-main">Read Featured Story</a>
+                </article>
+
+                <div class="d-flex chip-group justify-content-center reveal" id="blogFilters">
+                    <button class="filter-chip active" data-filter="all">All</button>
+                    <button class="filter-chip" data-filter="debugging">Debugging</button>
+                    <button class="filter-chip" data-filter="language">Language</button>
+                    <button class="filter-chip" data-filter="performance">Performance</button>
+                    <button class="filter-chip" data-filter="tools">Tools</button>
+                </div>
+
+                <div class="row g-4" id="blogGrid">
+                    <div class="col-md-6 col-lg-4 reveal blog-item" data-category="debugging">
+                        <article class="blog-card">
+                            <div class="category">Debugging</div>
+                            <h5>Zero-Noise Stack Traces In Punch</h5>
+                            <p>Signal-first traces that highlight user code before framework internals.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal blog-item" data-category="language">
+                        <article class="blog-card">
+                            <div class="category">Language</div>
+                            <h5>Why Punch Uses Intent-Based Syntax</h5>
+                            <p>A design breakdown of expressive constructs built for team readability.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal blog-item" data-category="performance">
+                        <article class="blog-card">
+                            <div class="category">Performance</div>
+                            <h5>Runtime Optimizations In Punch 1.8</h5>
+                            <p>JIT-aware hot path analysis, adaptive inlining, and memory pipeline upgrades.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal blog-item" data-category="tools">
+                        <article class="blog-card">
+                            <div class="category">Tools</div>
+                            <h5>CLI Workflows For Large Teams</h5>
+                            <p>Build, lint, test, and release with one coherent Punch command graph.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal blog-item" data-category="performance">
+                        <article class="blog-card">
+                            <div class="category">Performance</div>
+                            <h5>Benchmarking Punch Against Legacy Stacks</h5>
+                            <p>Methodology and results from real-world API and data workloads.</p>
+                        </article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal blog-item" data-category="debugging">
+                        <article class="blog-card">
+                            <div class="category">Debugging</div>
+                            <h5>Watchpoints And Live Variable Timelines</h5>
+                            <p>Time-travel-like debugging primitives that keep context attached to every frame.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-space" id="download">
+            <div class="container">
+                <div class="download-card reveal">
+                    <span class="version-pill">Punch v1.8.0 - Stable Release</span>
+                    <h2 class="section-title mb-3">Download Punch</h2>
+                    <p class="mx-auto" style="max-width: 640px;">Start building with the fastest way to turn ideas into production software. Includes CLI, formatter, package manager, and language server.</p>
+                    <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-4">
+                        <a href="Punch-v1.2.zip" class="btn btn-main">Download For Windows</a>
+                        <a href="#" class="btn btn-ghost">View Release Notes</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-space pt-0" id="contact">
+            <div class="container">
+                <div class="contact-card reveal">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-5">
+                            <h2 class="section-title mb-3">Talk To The Punch Team</h2>
+                            <p class="mb-0" style="color: var(--text-muted);">Want enterprise support, roadmap access, or migration help? Send us a note and we will get back quickly.</p>
+                        </div>
+                        <div class="col-lg-7">
+                            <form class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" placeholder="Your name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="email" class="form-control" placeholder="Work email" required>
+                                </div>
+                                <div class="col-12">
+                                    <input type="text" class="form-control" placeholder="Company or project">
+                                </div>
+                                <div class="col-12">
+                                    <textarea class="form-control" rows="4" placeholder="Tell us what you are building"></textarea>
+                                </div>
+                                <div class="col-12 d-grid d-sm-flex">
+                                    <button type="submit" class="btn btn-main">Send Message</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="github">
+        <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+            <p class="mb-0">Punch Language. Punch Through Complexity.</p>
+            <div>
+                <a class="social-link" href="#">GitHub</a>
+                <a class="social-link" href="#">X</a>
+                <a class="social-link" href="#">Docs</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.14 });
+
+        revealElements.forEach((el, idx) => {
+            el.style.transitionDelay = `${Math.min(idx * 40, 280)}ms`;
+            revealObserver.observe(el);
+        });
+
+        const filterWrap = document.getElementById('blogFilters');
+        const filterButtons = Array.from(filterWrap.querySelectorAll('.filter-chip'));
+        const blogItems = Array.from(document.querySelectorAll('.blog-item'));
+
+        function applyFilter(category) {
+            blogItems.forEach((item, index) => {
+                const match = category === 'all' || item.dataset.category === category;
+                const card = item.querySelector('.blog-card');
+
+                if (match) {
+                    item.style.display = '';
+                    requestAnimationFrame(() => {
+                        card.classList.remove('hidden');
+                        card.style.transitionDelay = `${index * 30}ms`;
+                    });
+                } else {
+                    card.classList.add('hidden');
+                    setTimeout(() => {
+                        if (card.classList.contains('hidden')) {
+                            item.style.display = 'none';
+                        }
+                    }, 180);
+                }
+            });
+        }
+
+        filterWrap.addEventListener('click', (event) => {
+            const button = event.target.closest('.filter-chip');
+            if (!button) {
+                return;
+            }
+
+            filterButtons.forEach((chip) => chip.classList.remove('active'));
+            button.classList.add('active');
+
+            applyFilter(button.dataset.filter);
+        });
+    </script>
+</body>
+</html>
